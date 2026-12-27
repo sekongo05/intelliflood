@@ -66,7 +66,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
-                        .requestMatchers("/api/v1/health", "/docs/**", "/swagger-ui/**", "/openapi.json", "/ws").permitAll()
+                        .requestMatchers("/api/v1/health", "/docs", "/docs/**", "/swagger-ui/**", "/swagger-ui.html",
+                                "/openapi.json", "/openapi.json/**", "/v3/api-docs/**", "/ws", "/ws/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/measurements", "/api/v1/measurements/batch").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/zones/**", "/api/v1/points/**", "/api/v1/alerts/**",

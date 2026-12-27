@@ -24,6 +24,10 @@ class AuthIntegrationTest {
 
     @Test
     void registerLoginMeAndRbacFlow() throws Exception {
+        // 200 Swagger config & OpenAPI accessible without auth
+        mvc.perform(get("/openapi.json/swagger-config"))
+                .andExpect(status().isOk());
+
         // 401 on /me without token
         mvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized())
