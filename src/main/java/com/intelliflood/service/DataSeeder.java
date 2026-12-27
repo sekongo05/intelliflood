@@ -2,13 +2,17 @@ package com.intelliflood.service;
 
 import com.intelliflood.config.IntelliFloodProperties;
 import com.intelliflood.entity.MeasurementPoint;
+import com.intelliflood.entity.User;
 import com.intelliflood.entity.Zone;
+import com.intelliflood.enums.UserRole;
 import com.intelliflood.repository.MeasurementPointRepository;
+import com.intelliflood.repository.UserRepository;
 import com.intelliflood.repository.ZoneRepository;
 import com.intelliflood.security.ApiKeyService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -23,12 +27,17 @@ public class DataSeeder implements CommandLineRunner {
     private final IntelliFloodProperties props;
     private final ZoneRepository zoneRepo;
     private final MeasurementPointRepository pointRepo;
+    private final UserRepository userRepo;
+    private final PasswordEncoder passwordEncoder;
     private final ApiKeyService apiKeyService;
 
-    public DataSeeder(IntelliFloodProperties props, ZoneRepository zoneRepo, MeasurementPointRepository pointRepo, ApiKeyService apiKeyService) {
+    public DataSeeder(IntelliFloodProperties props, ZoneRepository zoneRepo, MeasurementPointRepository pointRepo,
+                      UserRepository userRepo, PasswordEncoder passwordEncoder, ApiKeyService apiKeyService) {
         this.props = props;
         this.zoneRepo = zoneRepo;
         this.pointRepo = pointRepo;
+        this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
         this.apiKeyService = apiKeyService;
     }
 
@@ -85,5 +94,30 @@ public class DataSeeder implements CommandLineRunner {
             pointRepo.save(p);
             log.info("Point seed créé {} — API Key (affichée une seule fois) : {}", sp.code(), key);
         }
+
+        seedAdminUser();
+    }
+
+    private void seedAdminUser() {
+        String email = props.getAdminEmail();
+        if (email == null || email.isBlank() || userRepo.existsByEmailIgnoreCase(email)) {
+            return;
+        }
+        String rawPassword = props.getAdminPassword();
+        if (rawPassword == null || rawPassword.isBlank()) {
+            if ("production".equalsIgnoreCase(props.getEnvironment())) {
+                log.warn("ADMIN_PASSWORD non défini : compte admin initial ignoré en production.");
+                return;
+            }
+            rawPassword = "Admin123456!";
+        }
+        User admin = new User();
+        admin.setEmail(email.trim().toLowerCase());
+        admin.setFullName("Administrateur IntelliFlood");
+        admin.setPasswordHash(passwordEncoder.encode(rawPassword));
+        admin.setRole(UserRole.ADMIN);
+        admin.setActive(true);
+        userRepo.save(admin);
+        log.info("Compte ADMIN seed créé : {}", admin.getEmail());
     }
 }

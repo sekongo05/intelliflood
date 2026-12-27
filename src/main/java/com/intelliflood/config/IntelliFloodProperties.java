@@ -9,6 +9,7 @@ import java.util.List;
 public class IntelliFloodProperties {
 
     public static final String DEFAULT_ADMIN_KEY = "change-me-admin-key";
+    public static final String DEFAULT_JWT_SECRET = "change-me-jwt-secret-key-at-least-32-chars-long";
 
     private String environment = "development";
     private String corsOrigins = "*";
@@ -18,6 +19,8 @@ public class IntelliFloodProperties {
 
     private String adminApiKey = DEFAULT_ADMIN_KEY;
     private String sensorApiKey = "";
+    private String adminEmail = "admin@intelliflood.local";
+    private String adminPassword = "";
 
     private int riseWindowMinutes = 5;
     private int sensorOfflineAfterSeconds = 300;
@@ -31,6 +34,7 @@ public class IntelliFloodProperties {
     private Push push = new Push();
     private Mqtt mqtt = new Mqtt();
     private RateLimit rateLimit = new RateLimit();
+    private Jwt jwt = new Jwt();
 
     public static List<String> splitCsv(String value) {
         if (value == null || value.isBlank()) return List.of();
@@ -81,6 +85,12 @@ public class IntelliFloodProperties {
     public void setMqtt(Mqtt mqtt) { this.mqtt = mqtt; }
     public RateLimit getRateLimit() { return rateLimit; }
     public void setRateLimit(RateLimit rateLimit) { this.rateLimit = rateLimit; }
+    public Jwt getJwt() { return jwt; }
+    public void setJwt(Jwt jwt) { this.jwt = jwt; }
+    public String getAdminEmail() { return adminEmail; }
+    public void setAdminEmail(String adminEmail) { this.adminEmail = adminEmail; }
+    public String getAdminPassword() { return adminPassword; }
+    public void setAdminPassword(String adminPassword) { this.adminPassword = adminPassword; }
 
     public static class Ai {
         private String provider = "none";
@@ -188,5 +198,15 @@ public class IntelliFloodProperties {
         public void setGlobalPerMinute(int globalPerMinute) { this.globalPerMinute = globalPerMinute; }
         public int getSensorsPerMinute() { return sensorsPerMinute; }
         public void setSensorsPerMinute(int sensorsPerMinute) { this.sensorsPerMinute = sensorsPerMinute; }
+    }
+
+    public static class Jwt {
+        private String secret = DEFAULT_JWT_SECRET;
+        private long expirationSeconds = 86400;
+
+        public String getSecret() { return secret; }
+        public void setSecret(String secret) { this.secret = secret; }
+        public long getExpirationSeconds() { return expirationSeconds; }
+        public void setExpirationSeconds(long expirationSeconds) { this.expirationSeconds = expirationSeconds; }
     }
 }

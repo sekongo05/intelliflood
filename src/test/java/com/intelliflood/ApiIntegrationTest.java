@@ -2,11 +2,15 @@ package com.intelliflood;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.intelliflood.entity.User;
+import com.intelliflood.enums.UserRole;
+import com.intelliflood.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,8 +24,26 @@ class ApiIntegrationTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper mapper;
+    @Autowired private UserRepository userRepo;
+    @Autowired private PasswordEncoder passwordEncoder;
 
-    private static final String ADMIN_KEY = "test-admin-key-1234";
+    private String obtainAdminBearer() throws Exception {
+        if (!userRepo.existsByEmailIgnoreCase("admin-test@intelliflood.local")) {
+            User admin = new User();
+            admin.setEmail("admin-test@intelliflood.local");
+            admin.setFullName("Admin Test");
+            admin.setPasswordHash(passwordEncoder.encode("Admin123456!"));
+            admin.setRole(UserRole.ADMIN);
+            admin.setActive(true);
+            userRepo.save(admin);
+        }
+        String loginRes = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"admin-test@intelliflood.local\",\"password\":\"Admin123456!\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return "Bearer " + mapper.readTree(loginRes).get("access_token").asText();
+    }
 
     @Test
     void healthAndErrorCodesAndFullFlow() throws Exception {
@@ -31,10 +53,12 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.status").value("ok"))
                 .andExpect(jsonPath("$.database").value("ok"));
 
-        // 401 Admin without key
+        // 401 Admin without token
         mvc.perform(get("/api/v1/authorities/dashboard"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
+
+        String bearer = obtainAdminBearer();
 
         // 404 Not found
         mvc.perform(get("/api/v1/points/99999"))
@@ -43,7 +67,7 @@ class ApiIntegrationTest {
 
         // 201 Create zone
         String zoneRes = mvc.perform(post("/api/v1/admin/zones")
-                        .header("X-Admin-Key", ADMIN_KEY)
+                        .header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Riviera\",\"commune\":\"Cocody\"}"))
                 .andExpect(status().isCreated())
@@ -52,7 +76,7 @@ class ApiIntegrationTest {
 
         // 201 Create point
         String pointRes = mvc.perform(post("/api/v1/admin/points")
-                        .header("X-Admin-Key", ADMIN_KEY)
+                        .header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"COC-100\",\"name\":\"Canal Test\",\"zone_id\":" + zoneId +
                                 ",\"latitude\":5.35,\"longitude\":-3.96,\"canal_depth_cm\":100,\"sensor_height_cm\":120}"))
@@ -63,7 +87,7 @@ class ApiIntegrationTest {
 
         // 409 Conflict duplicate point code
         mvc.perform(post("/api/v1/admin/points")
-                        .header("X-Admin-Key", ADMIN_KEY)
+                        .header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"COC-100\",\"name\":\"Dup\",\"zone_id\":" + zoneId +
                                 ",\"latitude\":5.35,\"longitude\":-3.96,\"canal_depth_cm\":100,\"sensor_height_cm\":120}"))

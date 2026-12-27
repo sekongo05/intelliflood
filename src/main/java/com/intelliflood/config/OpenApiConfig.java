@@ -18,19 +18,19 @@ public class OpenApiConfig {
                         .version("1.0.0")
                         .description("""
                                 API du système d'alerte précoce d'inondation IntelliFlood (Spring Boot / Java 21).
-                                - Capteurs : en-tête `X-API-Key`
-                                - Autorités / Admin : en-tête `X-Admin-Key`
+                                - Utilisateurs / Autorités / Admin : JWT (`Authorization: Bearer <token>`) via `/api/v1/auth/login`
+                                - Capteurs ESP32 : en-tête `X-API-Key`
                                 - Pagination : paramètres `page` (0-indexé) et `size` (max 100), réponse `PageResponse`
                                 - Rate Limiting : en-têtes `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `Retry-After` (HTTP 429)
                                 """))
                 .components(new Components()
+                        .addSecuritySchemes("BearerAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT"))
                         .addSecuritySchemes("ApiKeyAuth", new SecurityScheme()
                                 .type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.HEADER)
-                                .name("X-API-Key"))
-                        .addSecuritySchemes("AdminKeyAuth", new SecurityScheme()
-                                .type(SecurityScheme.Type.APIKEY)
-                                .in(SecurityScheme.In.HEADER)
-                                .name("X-Admin-Key")));
+                                .name("X-API-Key")));
     }
 }

@@ -17,7 +17,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/admin")
 @Tag(name = "Administration")
-@SecurityRequirement(name = "AdminKeyAuth")
+@SecurityRequirement(name = "BearerAuth")
 public class AdminController {
 
     private final AdminService adminService;
