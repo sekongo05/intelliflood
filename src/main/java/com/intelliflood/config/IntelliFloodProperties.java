@@ -95,7 +95,7 @@ public class IntelliFloodProperties {
     public static class Ai {
         private String provider = "none";
         private String apiKey = "";
-        private String model = "gemini-2.5-flash-lite";
+        private String model = "gemini-3.5-flash-lite";
         private String baseUrl = "http://localhost:11434/v1";
         private String geminiBaseUrl = "https://generativelanguage.googleapis.com/v1beta";
         private double timeoutSeconds = 8.0;

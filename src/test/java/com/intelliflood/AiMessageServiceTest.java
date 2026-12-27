@@ -31,7 +31,7 @@ class AiMessageServiceTest {
         IntelliFloodProperties p = new IntelliFloodProperties();
         p.getAi().setProvider("gemini");
         p.getAi().setApiKey(apiKey);
-        p.getAi().setModel("gemini-2.5-flash-lite");
+        p.getAi().setModel("gemini-3.5-flash-lite");
         p.getAi().setGeminiBaseUrl(baseUrl);
         p.getAi().setTimeoutSeconds(3.0);
         return p;
@@ -63,7 +63,7 @@ class AiMessageServiceTest {
             assertEquals("ia", res.source());
             assertNull(res.error());
             assertEquals("test-gemini-key", seenKey.get());
-            assertEquals("/models/gemini-2.5-flash-lite:generateContent", seenPath.get());
+            assertEquals("/models/gemini-3.5-flash-lite:generateContent", seenPath.get());
             assertTrue(res.messages().habitants().contains("85 %"));
         } finally {
             server.stop(0);
