@@ -24,7 +24,7 @@ import java.time.Instant;
 import java.util.List;
 
 @Service
-public class CitizenService {
+public class    CitizenService {
 
     private final ZoneRepository zoneRepo;
     private final SubscriberRepository subscriberRepo;
