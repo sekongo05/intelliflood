@@ -15,9 +15,15 @@ services:
 
   api:
     build: .
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgresql://intelliflood:${POSTGRES_PASSWORD:-intelliflood}@db:5432/intelliflood
+      PORT: 8000
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/intelliflood
+      SPRING_DATASOURCE_USERNAME: intelliflood
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-intelliflood}
+      INTELLIFLOOD_SEED: ${INTELLIFLOOD_SEED:-true}
     depends_on:
       db:
         condition: service_healthy
