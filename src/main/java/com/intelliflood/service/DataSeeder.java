@@ -96,11 +96,11 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         seedUserIfMissing(
-                props.getAdminEmail(), props.getAdminPassword(), "Admin123456!",
+                props.getAdminEmail(), props.getAdminPassword(), "boatiks#1234@",
                 "Administrateur IntelliFlood", UserRole.ADMIN, "ADMIN_PASSWORD"
         );
         seedUserIfMissing(
-                props.getAuthorityEmail(), props.getAuthorityPassword(), "Authority123456!",
+                props.getAuthorityEmail(), props.getAuthorityPassword(), "authority#1234@",
                 "Autorité ONPC IntelliFlood", UserRole.AUTHORITY, "AUTHORITY_PASSWORD"
         );
     }
