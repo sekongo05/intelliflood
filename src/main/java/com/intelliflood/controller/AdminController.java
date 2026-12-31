@@ -2,6 +2,7 @@ package com.intelliflood.controller;
 
 import com.intelliflood.dto.*;
 import com.intelliflood.service.AdminService;
+import com.intelliflood.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,9 +22,17 @@ import java.util.Map;
 public class AdminController {
 
     private final AdminService adminService;
+    private final AuthService authService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, AuthService authService) {
         this.adminService = adminService;
+        this.authService = authService;
+    }
+
+    @PostMapping("/users")
+    @Operation(summary = "Créer un compte utilisateur (AUTHORITY par défaut, réservé ADMIN)")
+    public ResponseEntity<UserOut> createUser(@Valid @RequestBody CreateUserIn payload) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.createUserByAdmin(payload));
     }
 
     @PostMapping("/zones")

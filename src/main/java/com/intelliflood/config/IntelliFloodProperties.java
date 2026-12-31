@@ -21,6 +21,8 @@ public class IntelliFloodProperties {
     private String sensorApiKey = "";
     private String adminEmail = "admin@intelliflood.local";
     private String adminPassword = "";
+    private String authorityEmail = "authority@intelliflood.local";
+    private String authorityPassword = "";
 
     private int riseWindowMinutes = 5;
     private int sensorOfflineAfterSeconds = 300;
@@ -91,6 +93,10 @@ public class IntelliFloodProperties {
     public void setAdminEmail(String adminEmail) { this.adminEmail = adminEmail; }
     public String getAdminPassword() { return adminPassword; }
     public void setAdminPassword(String adminPassword) { this.adminPassword = adminPassword; }
+    public String getAuthorityEmail() { return authorityEmail; }
+    public void setAuthorityEmail(String authorityEmail) { this.authorityEmail = authorityEmail; }
+    public String getAuthorityPassword() { return authorityPassword; }
+    public void setAuthorityPassword(String authorityPassword) { this.authorityPassword = authorityPassword; }
 
     public static class Ai {
         private String provider = "none";

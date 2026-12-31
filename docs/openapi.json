@@ -321,6 +321,38 @@
         } ]
       }
     },
+    "/api/v1/admin/users" : {
+      "post" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Créer un compte utilisateur (AUTHORITY par défaut, réservé ADMIN)",
+        "operationId" : "createUser",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateUserIn"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserOut"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ {
+          "BearerAuth" : [ ]
+        } ]
+      }
+    },
     "/api/v1/admin/points" : {
       "post" : {
         "tags" : [ "Administration" ],
@@ -1778,6 +1810,31 @@
           "slug" : {
             "pattern" : "^[a-z0-9-]{2,80}$",
             "type" : "string"
+          }
+        }
+      },
+      "CreateUserIn" : {
+        "required" : [ "email", "full_name", "password" ],
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "maxLength" : 160,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "full_name" : {
+            "maxLength" : 120,
+            "minLength" : 2,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 100,
+            "minLength" : 8,
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "CITIZEN", "AUTHORITY", "ADMIN" ]
           }
         }
       },
