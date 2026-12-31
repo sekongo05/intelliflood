@@ -95,29 +95,36 @@ public class DataSeeder implements CommandLineRunner {
             log.info("Point seed créé {} — API Key (affichée une seule fois) : {}", sp.code(), key);
         }
 
-        seedAdminUser();
+        seedUserIfMissing(
+                props.getAdminEmail(), props.getAdminPassword(), "Admin123456!",
+                "Administrateur IntelliFlood", UserRole.ADMIN, "ADMIN_PASSWORD"
+        );
+        seedUserIfMissing(
+                props.getAuthorityEmail(), props.getAuthorityPassword(), "Authority123456!",
+                "Autorité ONPC IntelliFlood", UserRole.AUTHORITY, "AUTHORITY_PASSWORD"
+        );
     }
 
-    private void seedAdminUser() {
-        String email = props.getAdminEmail();
+    private void seedUserIfMissing(String email, String configuredPassword, String devFallbackPassword,
+                                   String fullName, UserRole role, String envVarName) {
         if (email == null || email.isBlank() || userRepo.existsByEmailIgnoreCase(email)) {
             return;
         }
-        String rawPassword = props.getAdminPassword();
+        String rawPassword = configuredPassword;
         if (rawPassword == null || rawPassword.isBlank()) {
             if ("production".equalsIgnoreCase(props.getEnvironment())) {
-                log.warn("ADMIN_PASSWORD non défini : compte admin initial ignoré en production.");
+                log.warn("{} non défini : compte {} initial ignoré en production.", envVarName, role);
                 return;
             }
-            rawPassword = "Admin123456!";
+            rawPassword = devFallbackPassword;
         }
-        User admin = new User();
-        admin.setEmail(email.trim().toLowerCase());
-        admin.setFullName("Administrateur IntelliFlood");
-        admin.setPasswordHash(passwordEncoder.encode(rawPassword));
-        admin.setRole(UserRole.ADMIN);
-        admin.setActive(true);
-        userRepo.save(admin);
-        log.info("Compte ADMIN seed créé : {}", admin.getEmail());
+        User user = new User();
+        user.setEmail(email.trim().toLowerCase());
+        user.setFullName(fullName);
+        user.setPasswordHash(passwordEncoder.encode(rawPassword));
+        user.setRole(role);
+        user.setActive(true);
+        userRepo.save(user);
+        log.info("Compte {} seed créé : {}", role, user.getEmail());
     }
 }
